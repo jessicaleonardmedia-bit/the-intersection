@@ -116,3 +116,14 @@ Not touched
 - volunteer.html, volunteer.css, easy-read/volunteer.html.
 
 To bring the pages back: put the links back, add both pages to sitemap.xml, and delete their lines from _headers.
+
+# Social posts for Content Admins (2 December 2026)
+
+Changed
+- content-admin/config.yml: the Content Admin dashboard now shows Social posts (the "From our socials" strip on the home page) as well as Episodes. Same fields as the full dashboard. Content Admins set posts to Ready; an Executive Producer publishes.
+- content-admin/index.html: page title is now "The Intersection content dashboard".
+
+To upload to GitHub
+- content-admin/config.yml
+- content-admin/index.html
+- CHANGES.md
