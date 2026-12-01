@@ -1,5 +1,5 @@
-# Episodes-only dashboard for Content Admins (Decap CMS).
-# Same login and saving as /admin, but shows only Episodes.
+# Dashboard for Content Admins (Decap CMS).
+# Same login and saving as /admin, but shows only Episodes and Social posts.
 # Logins are handled by Netlify Identity (invite only) and saved to GitHub
 # through Git Gateway, so crew do not need GitHub accounts.
 
@@ -57,3 +57,31 @@ collections:
                 fields:
                   - {label: "Button words", name: "label", widget: "string", hint: "For example: Watch on YouTube"}
                   - {label: "Link address", name: "url", widget: "string", hint: "Full web address starting with https://"}
+
+      # ---------------------------------------------------------------
+      - label: "Social posts"
+        name: "social"
+        file: "content/social.json"
+        description: "The row of posts on the home page. It stays hidden until at least one post is set to show. Drag to reorder. Top of the list shows first."
+        fields:
+          - label: "Posts"
+            name: "items"
+            widget: "list"
+            label_singular: "post"
+            summary: "{{fields.platform}}: {{fields.caption}}"
+            required: false
+            fields:
+              - {label: "Show on the website", name: "visible", widget: "boolean", default: true}
+              - label: "Platform"
+                name: "platform"
+                widget: "select"
+                options:
+                  - {label: "Instagram", value: "instagram"}
+                  - {label: "Facebook", value: "facebook"}
+                  - {label: "LinkedIn", value: "linkedin"}
+                  - {label: "YouTube", value: "youtube"}
+                default: "instagram"
+              - {label: "Image", name: "image", widget: "image", hint: "Save the post's image and upload it here. Square works best."}
+              - {label: "Image description", name: "image_alt", widget: "string", hint: "For people using screen readers. You can reuse the post's alt text."}
+              - {label: "Caption", name: "caption", widget: "text", required: false, hint: "The start of the post, or a short line about it. Long captions get cut off after four lines."}
+              - {label: "Link to the post", name: "link_url", widget: "string", hint: "Full web address of the post, starting with https://"}
