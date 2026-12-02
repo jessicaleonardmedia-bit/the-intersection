@@ -27,6 +27,8 @@
   .caption { margin-top: 0.9rem; }
   .caption summary { cursor: pointer; font-weight: 700; }
   .caption p { margin: 0.6rem 0 0; white-space: pre-line; }
+  .caption .alt-text { padding-top: 0.6rem; border-top: 2px dashed var(--black); }
+  .media-link { display: inline-block; margin-top: 0.8rem; font-weight: 700; }
 </style>
 <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 </head>
@@ -111,10 +113,23 @@
         img.onerror = function () { img.remove(); };
         li.appendChild(img);
       }
-      if (post.caption) {
+      if (post.mediaLink) {
+        var media = el('a', 'media-link', 'Open the photos or videos');
+        media.href = post.mediaLink;
+        media.target = '_blank';
+        media.rel = 'noopener';
+        li.appendChild(media);
+      }
+      if (post.caption || post.alt) {
         var details = el('details', 'caption');
-        details.appendChild(el('summary', null, 'Read the caption'));
-        details.appendChild(el('p', null, post.caption));
+        details.appendChild(el('summary', null, post.alt ? 'Read the caption and alt text' : 'Read the caption'));
+        if (post.caption) details.appendChild(el('p', null, post.caption));
+        if (post.alt) {
+          var alt = el('p', 'alt-text');
+          alt.appendChild(el('strong', null, 'Alt text: '));
+          alt.appendChild(document.createTextNode(post.alt));
+          details.appendChild(alt);
+        }
         li.appendChild(details);
       }
       ul.appendChild(li);

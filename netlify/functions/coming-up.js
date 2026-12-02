@@ -2,7 +2,8 @@
 // Reads the Notion Posts database with a read-only key kept in Netlify settings
 // (NOTION_TOKEN and NOTION_POSTS_DB). Only logged-in crew with a role can see it.
 // It sends titles, dates, pillar, content type, platforms, the approved caption,
-// the alt text and an image preview if the post has one.
+// the alt text, an image preview if the post has one (Google Drive file links become
+// a Drive thumbnail), and the Photos or videos link itself.
 // Never drafts: only Approved and Scheduled posts are sent.
 
 const ALLOWED_ROLES = ['Executive Producer', 'Content Admin', 'Volunteer'];
@@ -33,6 +34,29 @@ const IMAGE_EXT = /\.(jpe?g|png|gif|webp|avif)$/i;
 
 function isImage(url) {
   try { return IMAGE_EXT.test(decodeURIComponent(new URL(url).pathname)); } catch (e) { return false; }
+}
+
+// A Google Drive file link (drive.google.com/file/d/ID/... or ...?id=ID) has no image
+// in it, so swap it for Drive's thumbnail address. This works for files shared as
+// "anyone with the link", which is how the Social drafts media folder is set.
+// Folder links have no thumbnail and are left alone.
+function driveThumb(url) {
+  try {
+    const u = new URL(url);
+    if (!/(^|\.)(drive|docs)\.google\.com$/.test(u.hostname)) return '';
+    const m = u.pathname.match(/\/file\/d\/([\w-]+)/);
+    const id = m ? m[1] : u.searchParams.get('id');
+    return id ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w640` : '';
+  } catch (e) { return ''; }
+}
+
+function previewFrom(urls) {
+  for (const url of urls) {
+    if (isImage(url)) return url;
+    const thumb = driveThumb(url);
+    if (thumb) return thumb;
+  }
+  return '';
 }
 
 // Image links from the "Photos or videos" field, whether it's a files field or a link.
@@ -157,7 +181,8 @@ exports.handler = async (event, context) => {
     const body = await bodyFor(post.id, token);
     post.caption = body.caption;
     post.alt = body.alt;
-    post.image = post.media.concat(body.images).find(isImage) || '';
+    post.image = previewFrom(post.media.concat(body.images));
+    post.mediaLink = post.media[0] || '';
     delete post.id;
     delete post.media;
   }));

@@ -127,3 +127,16 @@ To upload to GitHub
 - content-admin/config.yml
 - content-admin/index.html
 - CHANGES.md
+
+# Coming up: Drive previews and alt text (2 December 2026)
+
+Volunteers now put a Google Drive file link in Photos or videos instead of uploading to the form. The page only showed images from links ending in .jpg, .png and so on, so Drive posts had no preview, and alt text only ever went inside the image, so it never showed either.
+
+Changed
+- netlify/functions/coming-up.js: a Drive file link (drive.google.com/file/d/... or ...?id=...) becomes Drive's thumbnail address for the preview. Works because the Social drafts media folder is shared as anyone with the link. Folder links get no preview. The function also sends the Photos or videos link.
+- crew/coming-up.html: each post shows an "Open the photos or videos" link, and the drop-down is now "Read the caption and alt text", with the alt text under the caption.
+
+To upload to GitHub
+- netlify/functions/coming-up.js
+- crew/coming-up.html
+- CHANGES.md
