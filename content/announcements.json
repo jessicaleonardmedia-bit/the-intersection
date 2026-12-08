@@ -1,3 +1,12 @@
 {
-  "items": []
+  "items": [
+    {
+      "visible": true,
+      "title": "Chip in before 20 December",
+      "body": "All funds help us finish our Pilot Season and get it to air on community TV. Donations over $2 are tax deductible. Closes 20 December.",
+      "link_url": "https://artists.australianculturalfund.org.au/s/project/a2EMn00000kwsHm/the-intersection-pilot-season",
+      "show_until": "2026-12-20",
+      "link_label": "Donate now"
+    }
+  ]
 }
