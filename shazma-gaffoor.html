@@ -11,6 +11,31 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="shazma-gaffoor.css">
     <script defer src="https://cloud.umami.is/script.js" data-website-id="72a17f2d-b48c-4672-8ba2-c938a0fb449f"></script>
+    <style>
+        .form-privacy-note { font-family: var(--font-secondary); font-size: 0.9rem; color: var(--color-slate); margin: 0 0 var(--space-sm); line-height: 1.5; }
+        .form-privacy-note a, .page-privacy a { color: var(--color-charcoal); text-decoration: underline; }
+        .page-privacy { max-width: 64ch; margin: var(--space-lg) auto 0; padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-family: var(--font-secondary); font-size: 0.9rem; color: var(--color-slate); line-height: 1.6; }
+        .page-privacy h2 { font-family: var(--font-display); font-size: 1.4rem; color: var(--color-charcoal); font-weight: 600; margin: 0 0 var(--space-sm); text-align: center; }
+        .page-privacy p { margin: 0 0 var(--space-xs); }
+        /* Layout fix: stop the contact column running off the screen on laptops */
+        @media (max-width: 1200px) {
+            .header-content { grid-template-columns: 280px minmax(0, 1fr); }
+            .contact-details-column { grid-column: 2; grid-row: 2; position: static; }
+        }
+        @media (max-width: 768px) {
+            .header-content { grid-template-columns: 1fr; }
+            .contact-details-column { grid-column: 1; grid-row: auto; }
+        }
+        .contact-buttons-row { flex-wrap: wrap; }
+        /* Text covers for articles without a picture */
+        .card-image--text { align-items: stretch; justify-content: stretch; }
+        .text-cover { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.5rem; width: 100%; padding: var(--space-md); color: var(--color-warm-white); }
+        .card-image--sage .text-cover { background: var(--color-sage); }
+        .card-image--terracotta .text-cover { background: var(--color-terracotta); }
+        .text-cover-source { font-family: var(--font-secondary); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+        .text-cover-title { font-family: var(--font-display); font-size: 2rem; line-height: 1.1; font-weight: 600; }
+        .text-cover-title--long { font-size: 1.5rem; }
+    </style>
 </head>
 <body>
     <div class="grain-overlay"></div>
@@ -85,6 +110,7 @@ From writing to health research features for La Trobe University, to producing v
                                     <label for="message">Message <span class="required">*</span></label>
                                     <textarea id="message" name="message" rows="5" required></textarea>
                                 </div>
+                                <p class="form-privacy-note">This opens your own email app, and your message goes straight to Shazma. Nothing you type here is saved on this website. <a href="#privacy">Privacy on this page</a></p>
                                 <button type="submit" class="submit-button" id="submitButton">
                                     <span class="button-text">Send Message</span>
                                     <span class="button-loading" style="display: none;">Sending...</span>
@@ -157,8 +183,8 @@ From writing to health research features for La Trobe University, to producing v
                         <!-- Article 2 -->
                         <article class="portfolio-card">
                             <a href="https://www.latrobe.edu.au/news/announcements/2020/can-vietnam-go-green" target="_blank" rel="noopener noreferrer" class="card-link">
-                                <div class="card-image">
-                                    <img src="https://www.latrobe.edu.au/asia/images-la-trobe-asia/shutterstock_1029393577.jpg/preview.jpg" alt="Can Vietnam Go Green?" class="card-img">
+                                <div class="card-image card-image--text card-image--sage">
+                                    <span class="text-cover" aria-hidden="true"><span class="text-cover-source">La Trobe University</span><span class="text-cover-title">Can Vietnam Go Green?</span></span>
                                     <div class="card-overlay">
                                         <span class="view-article">View Article →</span>
                                     </div>
@@ -174,8 +200,8 @@ From writing to health research features for La Trobe University, to producing v
                         <!-- Article 3 -->
                         <article class="portfolio-card">
                             <a href="https://www.latrobe.edu.au/news/announcements/2020/employability-experiences-of-chinese-graduates-from-australia-in-china" target="_blank" rel="noopener noreferrer" class="card-link">
-                               <div class="card-image">
-                                    <img src="https://www.latrobe.edu.au/asia/images-la-trobe-asia/chinese-student-ss.jpg/preview.jpg" alt="Employability experiences of Chinese graduates from Australia in China" class="card-img">
+                               <div class="card-image card-image--text card-image--terracotta">
+                                    <span class="text-cover" aria-hidden="true"><span class="text-cover-source">La Trobe University</span><span class="text-cover-title text-cover-title--long">Employability Experiences of Chinese Graduates from Australia in China</span></span>
                                     <div class="card-overlay">
                                         <span class="view-article">View Article →</span>
                                     </div>
@@ -703,26 +729,9 @@ From writing to health research features for La Trobe University, to producing v
                                 </div>
                             </div>
                             <div class="advocacy-content">
-                                <p class="advocacy-meta">ABC News • 2022</p>
-                                <h3 class="advocacy-title">Why Muslims fast during Ramadan and how purification rituals cleanse sins</h3>
+                                <p class="advocacy-meta">ABC News • 2022 • Featuring Shazma</p>
+                                <h3 class="advocacy-title">Why Muslims fast during Ramadan and how a purification ritual can 'cleanse your sins'</h3>
                                 <p class="advocacy-description">Exploring the spiritual significance and cultural practices of Ramadan for Muslim communities.</p>
-                            </div>
-                        </a>
-                    </article>
-
-                    <!-- Article 2 -->
-                    <article class="advocacy-card">
-                        <a href="https://www.abc.net.au/news/2022-04-24/why-muslims-fast-ramadan-how-purification-rituals-cleanse-sins/100978822" target="_blank" rel="noopener noreferrer" class="advocacy-link">
-                            <div class="advocacy-image">
-                                <img src="https://live-production.wcms.abc-cdn.net.au/816374a63b5a14b1d2a3f2f72d0aca05?impolicy=wcms_crop_resize&cropH=1701&cropW=3024&xPos=0&yPos=1166&width=862&height=485" alt="Ramadan purification rituals" class="advocacy-img">
-                                <div class="advocacy-overlay">
-                                    <span class="read-article">Read Article →</span>
-                                </div>
-                            </div>
-                            <div class="advocacy-content">
-                                <p class="advocacy-meta">ABC News • 2022</p>
-                                <h3 class="advocacy-title">Ramadan: Purification Rituals and Spiritual Cleansing</h3>
-                                <p class="advocacy-description">Understanding the deeper meaning behind Ramadan's spiritual practices and their role in Muslim life.</p>
                             </div>
                         </a>
                     </article>
@@ -737,8 +746,8 @@ From writing to health research features for La Trobe University, to producing v
                                 </div>
                             </div>
                             <div class="advocacy-content">
-                                <p class="advocacy-meta">ABC News • 2024</p>
-                                <h3 class="advocacy-title">House of Gods: Exploring hijab, Islam and Muslim women</h3>
+                                <p class="advocacy-meta">ABC News • House of Gods • 2024 • Featuring Shazma</p>
+                                <h3 class="advocacy-title">Why Muslim women cover their hair with a hijab and the importance of modesty in Islam</h3>
                                 <p class="advocacy-description">An intimate exploration of Muslim women's experiences with hijab, faith, and identity in contemporary Australia.</p>
                             </div>
                         </a>
@@ -759,7 +768,7 @@ From writing to health research features for La Trobe University, to producing v
                     </div>
                     <div class="awards-compact">
                         <p class="award-item"><strong>Golden Key International Honour Society</strong> — Invited by Vice Chancellor for academic excellence (2020, 2021)</p>
-                        <p class="award-item"><strong>Ossie Awards for Student Journalism</strong> — University nominee/finalist for <a href="https://upstart.net.au/african-australians-in-cooper-apprehensive-about-voting/" target="_blank" rel="noopener noreferrer">'African-Australians in Cooper apprehensive about voting'</a> (2019) and <a href="https://upstart.net.au/hong-kongs-protests-continue-as-global-media-moves-on/" target="_blank" rel="noopener noreferrer">'Hong Kong's protests continue as global media moves on'</a> (2020)</p>
+                        <p class="award-item"><strong>Ossie Awards for Student Journalism</strong> — University nominee/finalist for <a href="https://junctionjournalism.com/2019/05/17/african-australians-in-cooper-apprehensive-about-voting/" target="_blank" rel="noopener noreferrer">'African-Australians in Cooper apprehensive about voting'</a> (2019) and <a href="https://junctionjournalism.com/2020/06/23/hong-kongs-protests-continue-as-global-media-moves-on/" target="_blank" rel="noopener noreferrer">'Hong Kong's protests continue as global media moves on'</a> (2020)</p>
                     </div>
                     <div class="additional-qualifications">
                         <p><strong>Diploma of Management</strong> — MWT Institute, 2014</p>
@@ -773,8 +782,15 @@ From writing to health research features for La Trobe University, to producing v
         <footer class="portfolio-footer">
             <div class="footer-content">
                 <p class="footer-text">Available for commissions and collaborations</p>
-                <p class="footer-copyright">© 2025 Shazma Gaffoor. All rights reserved.</p>
+                <p class="footer-copyright">© 2026 Shazma Gaffoor. All rights reserved.</p>
             </div>
+            <section class="page-privacy" id="privacy" aria-labelledby="privacy-heading">
+                <h2 id="privacy-heading">Privacy on this page</h2>
+                <p><strong>Contact form.</strong> The form opens your own email app, and your message goes straight to Shazma. Nothing you type in it is saved on this website.</p>
+                <p><strong>Visit counts.</strong> This website counts visits with Umami, which doesn't use cookies, doesn't follow you to other sites and doesn't store your IP address.</p>
+                <p><strong>Content from other sites.</strong> This page shows publications from Issuu, a podcast from Apple Podcasts, and images from La Trobe University, the ABC and Junction Journalism, and it uses fonts from Google. When your browser loads these, those services can see your IP address and may use cookies under their own privacy policies.</p>
+                <p>This page is part of The Intersection's website, so <a href="/privacy">The Intersection's privacy policy</a> covers it. Questions? Email <a href="mailto:hello@theintersectionshow.au">hello@theintersectionshow.au</a>.</p>
+            </section>
         </footer>
     </main>
 
