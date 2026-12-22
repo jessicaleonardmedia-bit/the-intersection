@@ -42,6 +42,7 @@
 
   <div class="crew-actions">
     <button class="btn" id="loginBtn" type="button" hidden>Log in</button>
+    <a class="btn btn--yellow" id="reachLink" href="/crew/reach" hidden>Reach</a>
     <a class="btn btn--yellow" id="dashLink" href="/admin/" hidden>Website dashboard</a>
     <button class="btn btn--yellow" id="logoutBtn" type="button" hidden>Log out</button>
   </div>
@@ -57,6 +58,7 @@
   var loginBtn = document.getElementById('loginBtn');
   var logoutBtn = document.getElementById('logoutBtn');
   var dashLink = document.getElementById('dashLink');
+  var reachLink = document.getElementById('reachLink');
   var id = window.netlifyIdentity;
 
   function rolesOf(user) {
@@ -141,6 +143,7 @@
     loginBtn.hidden = false;
     logoutBtn.hidden = true;
     dashLink.hidden = true;
+    reachLink.hidden = true;
     say('Log in with your crew email and password to see what is coming up.');
   }
 
@@ -148,6 +151,7 @@
     var roles = rolesOf(user);
     loginBtn.hidden = true;
     logoutBtn.hidden = false;
+    reachLink.hidden = false;
     if (roles.indexOf('Executive Producer') !== -1) { dashLink.href = '/admin/'; dashLink.hidden = false; }
     else if (roles.indexOf('Content Admin') !== -1) { dashLink.href = '/content-admin/'; dashLink.hidden = false; }
     say('Loading…');

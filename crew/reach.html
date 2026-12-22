@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Reach - The Intersection crew</title>
+<link rel="preload" href="/fonts/Overpass-Black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Overpass-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<style>
+  [hidden] { display: none !important; }
+  .crew { max-width: 960px; margin: 0 auto; padding: var(--pad); }
+  .crew .lead { font-size: 1.15rem; margin-bottom: 1.5rem; }
+  .crew-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
+  .crew-status { padding: 1rem 1.25rem; border: var(--rule); background: var(--tint-blue); }
+  .block { margin: 2.5rem 0 0; }
+  .block > h2 { font-size: 1.3rem; display: inline-block; background: var(--yellow); padding: 0.2rem 0.6rem; border: 3px solid var(--black); margin: 0 0 1rem; }
+  .note { margin: 0.75rem 0 0; padding: 0.75rem 1rem; border: 3px solid var(--black); background: var(--pink-pale); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; }
+  .tile { border: var(--rule); box-shadow: var(--shadow-sm); background: var(--white); padding: 1rem 1.1rem; }
+  .tile h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+  .tile .big { font-family: var(--display); font-weight: 900; font-size: 2.1rem; line-height: 1.1; }
+  .tile .label { font-size: 0.95rem; }
+  .tile dl { margin: 0.6rem 0 0; display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.75rem; font-size: 0.95rem; }
+  .tile dd { margin: 0; text-align: right; font-weight: 700; }
+  .change { display: inline-block; font-size: 0.9rem; font-weight: 700; margin-top: 0.25rem; }
+  .card { border: var(--rule); box-shadow: var(--shadow-sm); background: var(--white); padding: 1rem 1.1rem; margin-top: 0.75rem; }
+  .card h3 { font-size: 1.05rem; margin: 0 0 0.25rem; }
+  .card .sub { margin: 0 0 0.5rem; font-size: 0.95rem; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart .grid { stroke: #DADADA; stroke-width: 1; }
+  .chart .axis { font-size: 12px; fill: #444; }
+  .chart .bar { fill: var(--blue); }
+  .chart .bar.so-far { fill: var(--tint-blue); stroke: var(--blue); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .chart .line { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .dot { fill: var(--blue); stroke: var(--white); stroke-width: 2; }
+  .chart .endlabel { font-size: 12px; font-weight: 700; fill: var(--black); }
+  .chart .hit { fill: transparent; cursor: default; }
+  .chart .hit:hover + .hl, .chart .hl.on { opacity: 1; }
+  .tip { position: absolute; pointer-events: none; background: var(--black); color: var(--white); padding: 0.35rem 0.6rem; font-size: 0.9rem; white-space: nowrap; transform: translate(-50%, -110%); }
+  .small-multiples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0.75rem; }
+  .ranked { list-style: none; margin: 0; padding: 0; }
+  .ranked li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.75rem; align-items: center; padding: 0.3rem 0; border-bottom: 1px solid #DADADA; }
+  .ranked .name { overflow-wrap: anywhere; }
+  .ranked .meter { grid-column: 1 / -1; height: 8px; background: var(--blue); border-radius: 0 4px 4px 0; margin-top: 0.15rem; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem; }
+  details.table { margin-top: 0.75rem; }
+  details.table summary { cursor: pointer; font-weight: 700; }
+  details.table table { border-collapse: collapse; margin-top: 0.5rem; font-size: 0.95rem; width: 100%; }
+  details.table th, details.table td { border: 1px solid #BBB; padding: 0.25rem 0.5rem; text-align: right; }
+  details.table th:first-child, details.table td:first-child { text-align: left; }
+  .picks a { font-weight: 700; overflow-wrap: anywhere; }
+  .umami-frame { display: block; width: 100%; height: 1100px; border: 3px solid var(--black); margin-top: 1rem; background: var(--white); }
+  .updated { margin-top: 2rem; font-size: 0.9rem; }
+</style>
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<main id="main" class="crew" tabindex="-1">
+  <h1>Reach</h1>
+  <p class="lead">How many people the show is reaching: website visitors, and the numbers from the weekly socials snapshot.</p>
+
+  <div class="crew-actions">
+    <button class="btn" id="loginBtn" type="button" hidden>Log in</button>
+    <a class="btn btn--yellow" href="/crew/coming-up" id="comingLink" hidden>Coming up</a>
+    <a class="btn btn--yellow" id="dashLink" href="/admin/" hidden>Website dashboard</a>
+    <button class="btn btn--yellow" id="logoutBtn" type="button" hidden>Log out</button>
+  </div>
+
+  <p class="crew-status" id="status" role="status" aria-live="polite">Checking your login…</p>
+
+  <section class="block" id="websiteBlock" hidden aria-labelledby="websiteHead">
+    <h2 id="websiteHead">Website</h2>
+    <div id="website"></div>
+  </section>
+
+  <section class="block" id="socialBlock" hidden aria-labelledby="socialHead">
+    <h2 id="socialHead">Socials</h2>
+    <div id="socials"></div>
+  </section>
+
+  <p class="updated" id="updated" hidden></p>
+</main>
+
+<script>
+(function () {
+  var statusEl = document.getElementById('status');
+  var loginBtn = document.getElementById('loginBtn');
+  var logoutBtn = document.getElementById('logoutBtn');
+  var dashLink = document.getElementById('dashLink');
+  var comingLink = document.getElementById('comingLink');
+  var websiteBlock = document.getElementById('websiteBlock');
+  var socialBlock = document.getElementById('socialBlock');
+  var websiteEl = document.getElementById('website');
+  var socialsEl = document.getElementById('socials');
+  var updatedEl = document.getElementById('updated');
+  var id = window.netlifyIdentity;
+  var SVGNS = 'http://www.w3.org/2000/svg';
+
+  function say(text) { statusEl.textContent = text; statusEl.hidden = !text; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function svg(tag, attrs) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function num(n) { return n == null ? 'Not filled in' : Number(n).toLocaleString('en-AU'); }
+  function shortNum(n) {
+    if (n >= 1000000) return (n / 1000000).toFixed(n >= 10000000 ? 0 : 1).replace(/\.0$/, '') + 'M';
+    if (n >= 10000) return Math.round(n / 1000) + 'K';
+    return Number(n).toLocaleString('en-AU');
+  }
+  function weekName(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+  }
+  function changeText(now, before, what) {
+    if (before == null || now == null) return '';
+    var diff = now - before;
+    if (diff === 0) return 'Same as the ' + what;
+    var word = diff > 0 ? 'Up ' : 'Down ';
+    return word + Math.abs(diff).toLocaleString('en-AU') + ' on the ' + what;
+  }
+  function niceMax(v) {
+    if (v <= 0) return 4;
+    var p = Math.pow(10, Math.floor(Math.log10(v)));
+    var steps = [1, 2, 2.5, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= v) return steps[i] * p;
+    return 10 * p;
+  }
+
+  // A tooltip shared by a chart.
+  function tipFor(wrap) {
+    var tip = el('div', 'tip');
+    tip.hidden = true;
+    wrap.appendChild(tip);
+    return function (text, x, y) {
+      if (!text) { tip.hidden = true; return; }
+      tip.textContent = text;
+      tip.style.left = x + 'px';
+      tip.style.top = y + 'px';
+      tip.hidden = false;
+    };
+  }
+
+  // Columns, one per week. points: [{label, value, note, faint}]
+  function columnChart(points, title, width) {
+    var W = Math.max(300, Math.min(760, width || 600)), H = 220, L = 44, R = 8, T = 16, B = 28;
+    var max = niceMax(Math.max.apply(null, points.map(function (p) { return p.value || 0; })));
+    var wrap = el('div', 'chart');
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': title });
+    var plotW = W - L - R, plotH = H - T - B;
+    [0, 0.5, 1].forEach(function (f) {
+      var y = T + plotH - f * plotH;
+      s.appendChild(svg('line', { x1: L, x2: W - R, y1: y, y2: y, 'class': 'grid' }));
+      var t = svg('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', 'class': 'axis' });
+      t.textContent = shortNum(max * f);
+      s.appendChild(t);
+    });
+    var slot = plotW / points.length;
+    var bw = Math.min(24, slot * 0.6);
+    var show = tipFor(wrap);
+    points.forEach(function (p, i) {
+      var cx = L + slot * i + slot / 2;
+      var h = (p.value || 0) / max * plotH;
+      var x = cx - bw / 2, y = T + plotH - h, r = Math.min(4, h);
+      if (h > 0) {
+        var d = 'M' + x + ',' + (T + plotH) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y +
+          'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + y + ' ' + (x + bw) + ',' + (y + r) + 'V' + (T + plotH) + 'Z';
+        s.appendChild(svg('path', { d: d, 'class': 'bar' + (p.faint ? ' so-far' : '') }));
+      }
+      if (i % Math.ceil(points.length / Math.max(3, Math.floor(W / 100))) === 0 || i === points.length - 1) {
+        var lt = svg('text', { x: cx, y: H - 8, 'text-anchor': 'middle', 'class': 'axis' });
+        lt.textContent = p.label;
+        s.appendChild(lt);
+      }
+      if (i === points.length - 2 || (i === points.length - 1 && !p.faint)) {
+        var vt = svg('text', { x: cx, y: y - 5, 'text-anchor': 'middle', 'class': 'endlabel' });
+        vt.textContent = num(p.value);
+        s.appendChild(vt);
+      }
+      var hit = svg('rect', { x: L + slot * i, y: T, width: slot, height: plotH, 'class': 'hit' });
+      hit.addEventListener('mouseenter', function () {
+        var box = s.getBoundingClientRect();
+        var scale = box.width / W;
+        show(p.note, cx * scale, y * scale);
+      });
+      hit.addEventListener('mouseleave', function () { show(''); });
+      s.appendChild(hit);
+    });
+    wrap.appendChild(s);
+    return wrap;
+  }
+
+  // One line over the weeks, for one number on one platform.
+  function lineChart(points, title) {
+    var W = 300, H = 120, L = 40, R = 44, T = 12, B = 22;
+    var vals = points.filter(function (p) { return p.value != null; });
+    var wrap = el('div', 'chart');
+    if (vals.length < 2) {
+      wrap.appendChild(el('p', 'sub', vals.length ? 'One week in so far. The line starts once there are two.' : 'No numbers yet.'));
+      return wrap;
+    }
+    var max = niceMax(Math.max.apply(null, vals.map(function (p) { return p.value; })));
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': title });
+    var plotW = W - L - R, plotH = H - T - B;
+    [0, 1].forEach(function (f) {
+      var y = T + plotH - f * plotH;
+      s.appendChild(svg('line', { x1: L, x2: W - R, y1: y, y2: y, 'class': 'grid' }));
+      var t = svg('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', 'class': 'axis' });
+      t.textContent = shortNum(max * f);
+      s.appendChild(t);
+    });
+    var step = points.length > 1 ? plotW / (points.length - 1) : 0;
+    var xy = points.map(function (p, i) {
+      return p.value == null ? null : [L + step * i, T + plotH - p.value / max * plotH];
+    });
+    var d = '', pen = false;
+    xy.forEach(function (pt) {
+      if (!pt) { pen = false; return; }
+      d += (pen ? 'L' : 'M') + pt[0].toFixed(1) + ',' + pt[1].toFixed(1);
+      pen = true;
+    });
+    s.appendChild(svg('path', { d: d, 'class': 'line' }));
+    var lastI = -1;
+    xy.forEach(function (pt, i) { if (pt) lastI = i; });
+    var last = xy[lastI];
+    s.appendChild(svg('circle', { cx: last[0], cy: last[1], r: 4, 'class': 'dot' }));
+    var lab = svg('text', { x: last[0] + 7, y: last[1] + 4, 'class': 'endlabel' });
+    lab.textContent = shortNum(points[lastI].value);
+    s.appendChild(lab);
+    [0, points.length - 1].forEach(function (i) {
+      var t = svg('text', { x: L + step * i, y: H - 6, 'text-anchor': i ? 'end' : 'start', 'class': 'axis' });
+      t.textContent = points[i].label;
+      s.appendChild(t);
+    });
+    var show = tipFor(wrap);
+    var hl = svg('circle', { r: 5, 'class': 'dot' });
+    hl.style.display = 'none';
+    s.appendChild(hl);
+    points.forEach(function (p, i) {
+      var hit = svg('rect', { x: L + step * i - step / 2, y: T, width: Math.max(step, 12), height: plotH, 'class': 'hit' });
+      hit.addEventListener('mouseenter', function () {
+        if (!xy[i]) { show('Week of ' + p.label + ': not filled in', (L + step * i) * s.getBoundingClientRect().width / W, T); return; }
+        hl.setAttribute('cx', xy[i][0]); hl.setAttribute('cy', xy[i][1]); hl.style.display = '';
+        var scale = s.getBoundingClientRect().width / W;
+        show('Week of ' + p.label + ': ' + num(p.value), xy[i][0] * scale, xy[i][1] * scale);
+      });
+      hit.addEventListener('mouseleave', function () { show(''); hl.style.display = 'none'; });
+      s.appendChild(hit);
+    });
+    wrap.appendChild(s);
+    return wrap;
+  }
+
+  function table(caption, head, rows) {
+    var det = el('details', 'table');
+    det.appendChild(el('summary', null, caption));
+    var t = el('table');
+    var tr = el('tr');
+    head.forEach(function (h) { var th = el('th', null, h); th.scope = 'col'; tr.appendChild(th); });
+    var thead = el('thead'); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) {
+      var row = el('tr');
+      r.forEach(function (c) { row.appendChild(el('td', null, c)); });
+      tb.appendChild(row);
+    });
+    t.appendChild(tb);
+    det.appendChild(t);
+    return det;
+  }
+
+  function ranked(title, sub, items) {
+    var card = el('div', 'card');
+    card.appendChild(el('h3', null, title));
+    card.appendChild(el('p', 'sub', sub));
+    if (!items.length) { card.appendChild(el('p', null, 'Nothing yet.')); return card; }
+    var max = items[0].count || 1;
+    var ul = el('ul', 'ranked');
+    items.forEach(function (it) {
+      var li = el('li');
+      li.appendChild(el('span', 'name', it.name));
+      li.appendChild(el('strong', null, num(it.count)));
+      var m = el('span', 'meter');
+      m.style.width = Math.max(2, it.count / max * 100) + '%';
+      m.setAttribute('aria-hidden', 'true');
+      li.appendChild(m);
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    return card;
+  }
+
+  function renderWebsite(w) {
+    websiteBlock.hidden = false;
+    websiteEl.innerHTML = '';
+    if (!w || w.error) {
+      websiteEl.appendChild(el('p', 'note', w && w.error === 'settings'
+        ? 'Website numbers aren\'t switched on yet. A producer needs to add the Umami share link in Netlify.'
+        : 'Website numbers couldn\'t load just now. Try again later.'));
+      return;
+    }
+    if (w.shareUrl) {
+      var sc = el('div', 'card');
+      sc.appendChild(el('h3', null, 'Website visitors'));
+      sc.appendChild(el('p', 'sub', 'Umami\'s own view of the website numbers. Change the date range at the top of it.'));
+      var open = el('a', 'btn btn--yellow', 'Open it full screen');
+      open.href = w.shareUrl; open.target = '_blank'; open.rel = 'noopener';
+      sc.appendChild(open);
+      var frame = el('iframe', 'umami-frame');
+      frame.src = w.shareUrl;
+      frame.title = 'Website visitor numbers from Umami';
+      frame.loading = 'lazy';
+      sc.appendChild(frame);
+      websiteEl.appendChild(sc);
+      return;
+    }
+    var tiles = el('div', 'tiles');
+    [['Visitors', 'in the last 7 days', w.last7.visitors, w.last7.visitorsBefore],
+     ['Page views', 'in the last 7 days', w.last7.views, w.last7.viewsBefore]].forEach(function (t) {
+      var tile = el('div', 'tile');
+      tile.appendChild(el('h3', null, t[0]));
+      tile.appendChild(el('div', 'big', num(t[2])));
+      tile.appendChild(el('div', 'label', t[1]));
+      var c = changeText(t[2], t[3], '7 days before');
+      if (c) tile.appendChild(el('span', 'change', c));
+      tiles.appendChild(tile);
+    });
+    websiteEl.appendChild(tiles);
+
+    var card = el('div', 'card');
+    card.appendChild(el('h3', null, 'Visitors each week'));
+    card.appendChild(el('p', 'sub', 'Monday to Sunday. The outlined bar is this week so far.'));
+    var pts = w.weeks.map(function (wk) {
+      return { label: weekName(wk.week), value: wk.visitors, faint: wk.soFar,
+        note: 'Week of ' + weekName(wk.week) + (wk.soFar ? ' (so far)' : '') + ': ' + num(wk.visitors) + ' visitors, ' + num(wk.views) + ' page views' };
+    });
+    card.appendChild(columnChart(pts, 'Website visitors each week for the last ' + pts.length + ' weeks', websiteEl.clientWidth - 40));
+    card.appendChild(table('See these as a table', ['Week starting', 'Visitors', 'Page views'],
+      w.weeks.map(function (wk) { return [weekName(wk.week) + (wk.soFar ? ' (so far)' : ''), num(wk.visitors), num(wk.views)]; })));
+    websiteEl.appendChild(card);
+
+    var two = el('div', 'two');
+    two.appendChild(ranked('Most visited pages', 'Last 30 days, by views', w.topPages));
+    two.appendChild(ranked('Where visitors came from', 'Last 30 days. Direct visits and apps often don\'t say.', w.topReferrers));
+    websiteEl.appendChild(two);
+  }
+
+  function renderSocials(s) {
+    socialBlock.hidden = false;
+    socialsEl.innerHTML = '';
+    if (!s || s.error) {
+      socialsEl.appendChild(el('p', 'note', s && s.error === 'settings'
+        ? 'Social numbers aren\'t switched on yet. A producer needs to add the snapshot link in Netlify.'
+        : 'Social numbers couldn\'t load just now. Try again later.'));
+      return;
+    }
+    if (!s.weeks.length) {
+      socialsEl.appendChild(el('p', 'note', 'No weekly snapshots yet. They show here once the first one is filled in.'));
+      return;
+    }
+    var latest = s.weeks[s.weeks.length - 1];
+    var before = s.weeks.length > 1 ? s.weeks[s.weeks.length - 2] : null;
+    socialsEl.appendChild(el('p', 'sub', 'Latest snapshot: week of ' + weekName(latest.week) + '. Numbers are for that week, from each platform\'s insights.'));
+
+    var tiles = el('div', 'tiles');
+    s.platforms.forEach(function (p) {
+      var n = latest.platforms[p.name] || {};
+      var b = before ? before.platforms[p.name] || {} : {};
+      var tile = el('div', 'tile');
+      tile.appendChild(el('h3', null, p.name));
+      tile.appendChild(el('div', 'big', n.audience == null ? '–' : num(n.audience)));
+      tile.appendChild(el('div', 'label', p.audienceLabel));
+      var c = changeText(n.audience, b.audience, 'week before');
+      if (c) tile.appendChild(el('span', 'change', c));
+      var dl = el('dl');
+      dl.appendChild(el('dt', null, p.reachLabel));
+      dl.appendChild(el('dd', null, num(n.reach)));
+      dl.appendChild(el('dt', null, 'Engagement'));
+      dl.appendChild(el('dd', null, num(n.engagement)));
+      tile.appendChild(dl);
+      tiles.appendChild(tile);
+    });
+    socialsEl.appendChild(tiles);
+
+    var card = el('div', 'card');
+    card.appendChild(el('h3', null, 'Reach each week, by platform'));
+    card.appendChild(el('p', 'sub', 'Each platform counts reach its own way (LinkedIn counts impressions, YouTube counts views), so compare a platform with itself over time, not with the others.'));
+    var grid = el('div', 'small-multiples');
+    s.platforms.forEach(function (p) {
+      var box = el('div');
+      box.appendChild(el('h4', null, p.name + ': ' + p.reachLabel.toLowerCase()));
+      var pts = s.weeks.map(function (wk) { return { label: weekName(wk.week), value: (wk.platforms[p.name] || {}).reach }; });
+      box.appendChild(lineChart(pts, p.name + ' ' + p.reachLabel.toLowerCase() + ' each week'));
+      grid.appendChild(box);
+    });
+    card.appendChild(grid);
+    var head = ['Week starting'];
+    s.platforms.forEach(function (p) { head.push(p.name + ' ' + p.reachLabel.toLowerCase()); });
+    card.appendChild(table('See these as a table', head, s.weeks.map(function (wk) {
+      var r = [weekName(wk.week)];
+      s.platforms.forEach(function (p) { r.push(num((wk.platforms[p.name] || {}).reach)); });
+      return r;
+    })));
+    socialsEl.appendChild(card);
+
+    if (latest.bestPost || latest.websitePick) {
+      var picks = el('div', 'card picks');
+      picks.appendChild(el('h3', null, 'This week\'s picks'));
+      if (latest.bestPost) {
+        var p1 = el('p'); p1.appendChild(document.createTextNode('Best post: '));
+        var a1 = el('a', null, latest.bestPost); a1.href = latest.bestPost; a1.target = '_blank'; a1.rel = 'noopener';
+        p1.appendChild(a1); picks.appendChild(p1);
+      }
+      if (latest.websitePick) {
+        var p2 = el('p'); p2.appendChild(document.createTextNode('For the website' + (latest.websitePickReady ? ' (ready: ' + latest.websitePickReady.toLowerCase() + ')' : '') + ': '));
+        var a2 = el('a', null, latest.websitePick); a2.href = latest.websitePick; a2.target = '_blank'; a2.rel = 'noopener';
+        p2.appendChild(a2); picks.appendChild(p2);
+      }
+      socialsEl.appendChild(picks);
+    }
+  }
+
+  function render(data) {
+    say('');
+    renderWebsite(data.website);
+    renderSocials(data.socials);
+    updatedEl.textContent = 'Loaded ' + new Date(data.updated).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }) + '.';
+    updatedEl.hidden = false;
+  }
+
+  function loggedOut() {
+    websiteBlock.hidden = true; socialBlock.hidden = true; updatedEl.hidden = true;
+    loginBtn.hidden = false; logoutBtn.hidden = true; dashLink.hidden = true; comingLink.hidden = true;
+    say('Log in with your crew email and password to see the numbers.');
+  }
+
+  function loggedIn(user) {
+    var roles = (user && user.app_metadata && user.app_metadata.roles) || [];
+    loginBtn.hidden = true; logoutBtn.hidden = false; comingLink.hidden = false;
+    if (roles.indexOf('Executive Producer') !== -1) { dashLink.href = '/admin/'; dashLink.hidden = false; }
+    else if (roles.indexOf('Content Admin') !== -1) { dashLink.href = '/content-admin/'; dashLink.hidden = false; }
+    say('Loading…');
+    user.jwt().then(function (token) {
+      return fetch('/.netlify/functions/reach', { headers: { Authorization: 'Bearer ' + token } });
+    }).then(function (res) {
+      if (res.status === 403) { say('Your login works, but your access is not set up yet. Ask your producer.'); return null; }
+      if (res.status === 401) { loggedOut(); return null; }
+      if (!res.ok) throw new Error(res.status);
+      return res.json();
+    }).then(function (data) {
+      if (data) render(data);
+    }).catch(function () {
+      say('Something went wrong loading the numbers. Try again later, or tell your producer.');
+    });
+  }
+
+  loginBtn.addEventListener('click', function () { id.open('login'); });
+  logoutBtn.addEventListener('click', function () { id.logout(); });
+
+  id.on('init', function (user) { user ? loggedIn(user) : loggedOut(); });
+  id.on('login', function (user) { id.close(); loggedIn(user); });
+  id.on('logout', loggedOut);
+})();
+</script>
+
+</body>
+</html>

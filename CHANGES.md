@@ -140,3 +140,25 @@ To upload to GitHub
 - netlify/functions/coming-up.js
 - crew/coming-up.html
 - CHANGES.md
+
+# Reach page for crew (December 2026)
+
+A new crew page, /crew/reach, behind the same login as Coming up. Anyone with a crew role (Executive Producer, Content Admin, Volunteer) can see it.
+
+Added
+- crew/reach.html: website visitors and the weekly socials snapshot numbers. Socials show the latest week per platform (followers or subscribers, reach, engagement, change on the week before), a line per platform over the last 12 weeks, and the week's best post and website pick. Every chart has a table version.
+- netlify/functions/reach.js: gets the numbers. Social numbers come from the "Reach feed" tab of the snapshot Sheet, published as CSV (numbers and links only, no comments or notes). Website numbers come from Umami's share view on the free plan, or from Umami's API if the paid plan is ever used.
+
+Changed
+- crew/coming-up.html: a Reach button next to Website dashboard.
+
+Netlify settings (Project configuration, Environment variables)
+- SNAPSHOT_CSV_URL: the published CSV link for the Reach feed tab.
+- UMAMI_SHARE_URL: the Umami share link for the website.
+- Only on Umami's paid plan: UMAMI_API_KEY and UMAMI_WEBSITE_ID, which switch the website part to the page's own charts.
+
+To upload to GitHub
+- crew/reach.html
+- crew/coming-up.html
+- netlify/functions/reach.js
+- CHANGES.md
